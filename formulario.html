@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Formulario piloto de investigación sobre el uso de inteligencia artificial generativa para resolver dudas de salud en jóvenes de 18 a 30 años.">
+  <title>Cuestionario piloto · IA generativa y salud</title>
+  <style>
+    /* 1. Estilos generales: diseño sencillo, legible y adaptable a móviles */
+    :root {
+      color-scheme: light;
+      --fondo: #f4f6f8;
+      --superficie: #ffffff;
+      --texto: #18212f;
+      --secundario: #536174;
+      --borde: #d7dee7;
+      --primario: #2156a5;
+      --primario-hover: #194784;
+      --aviso-fondo: #fff7df;
+      --aviso-borde: #e8c86b;
+      --error-fondo: #fff0f0;
+      --error-borde: #d94b4b;
+      --exito-fondo: #edf8f0;
+      --exito-borde: #70ad7c;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 14px 40px;
+      background: var(--fondo);
+      color: var(--texto);
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .contenedor {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .encabezado { margin: 0 0 18px; }
+    .etiqueta-superior {
+      margin: 0 0 7px;
+      color: var(--primario);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 5vw, 2.15rem);
+      line-height: 1.2;
+    }
+
+    .subtitulo { margin: 0; color: var(--secundario); }
+
+    .aviso-entrenamiento {
+      margin: 18px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--aviso-borde);
+      border-left-width: 5px;
+      border-radius: 10px;
+      background: var(--aviso-fondo);
+    }
+
+    .aviso-entrenamiento strong { display: block; margin-bottom: 4px; }
+
+    .tarjeta {
+      padding: clamp(18px, 4vw, 30px);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      background: var(--superficie);
+      box-shadow: 0 5px 22px rgba(27, 44, 66, 0.06);
+    }
+
+    .progreso {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+
+    .paso-progreso {
+      flex: 1;
+      height: 7px;
+      border-radius: 99px;
+      background: #dce3ec;
+    }
+
+    .paso-progreso.activo { background: var(--primario); }
+
+    .pantalla[hidden] { display: none !important; }
+    h2 { margin: 0 0 14px; font-size: 1.45rem; line-height: 1.25; }
+    h3 { margin: 22px 0 7px; font-size: 1.05rem; }
+    p { margin: 0 0 13px; }
+
+    .texto-informativo {
+      padding: 15px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      background: #fbfcfe;
+    }
+
+    .texto-informativo p:last-child { margin-bottom: 0; }
+
+    .pendiente {
+      margin-top: 13px;
+      padding: 12px 14px;
+      border: 1px dashed var(--aviso-borde);
+      border-radius: 9px;
+      background: #fffaf0;
+      color: #594514;
+      font-size: 0.94rem;
+    }
+
+    .grupo-consentimiento {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 20px 0 4px;
+      padding: 15px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    input[type="checkbox"], input[type="radio"] {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+      margin: 2px 0 0;
+      accent-color: var(--primario);
+    }
+
+    label { cursor: pointer; }
+    .campo { margin: 0 0 23px; }
+    .campo > label, .etiqueta-campo {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .ayuda { display: block; margin-top: 6px; color: var(--secundario); font-size: 0.91rem; }
+
+    input[type="number"], input[type="text"] {
+      display: block;
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 13px;
+      border: 1px solid #9eabba;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--texto);
+      font: inherit;
+    }
+
+    input:focus-visible, button:focus-visible {
+      outline: 3px solid rgba(33, 86, 165, 0.25);
+      outline-offset: 2px;
+    }
+
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    legend { margin-bottom: 9px; font-weight: 700; }
+
+    .opcion {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin: 9px 0;
+      padding: 12px 13px;
+      border: 1px solid var(--borde);
+      border-radius: 9px;
+      background: #fff;
+    }
+
+    .codigo {
+      margin: 18px 0;
+      padding: 18px;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      background: #f7f9fc;
+      text-align: center;
+    }
+
+    .codigo strong {
+      display: block;
+      margin: 7px 0;
+      color: var(--primario);
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      letter-spacing: 0.08em;
+      overflow-wrap: anywhere;
+    }
+
+    .acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    button {
+      min-height: 50px;
+      padding: 12px 19px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--primario);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { background: var(--primario-hover); }
+    button:disabled { cursor: not-allowed; opacity: 0.58; }
+    button.secundario { border: 1px solid var(--borde); background: #fff; color: var(--texto); }
+    button.secundario:hover:not(:disabled) { background: #f0f3f7; }
+
+    .mensaje {
+      display: none;
+      margin: 16px 0 0;
+      padding: 13px 15px;
+      border: 1px solid var(--error-borde);
+      border-radius: 9px;
+      background: var(--error-fondo);
+      color: #7c2020;
+    }
+
+    .mensaje.visible { display: block; }
+    .confirmacion {
+      padding: 18px;
+      border: 1px solid var(--exito-borde);
+      border-radius: 12px;
+      background: var(--exito-fondo);
+    }
+
+    .pie { margin: 16px 2px 0; color: var(--secundario); font-size: 0.85rem; }
+
+    @media (max-width: 520px) {
+      body { padding: 15px 10px 28px; font-size: 16px; }
+      .acciones { flex-direction: column; }
+      .acciones button { width: 100%; }
+      .tarjeta { border-radius: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="contenedor">
+    <!-- 2. Encabezado del formulario -->
+    <header class="encabezado">
+      <p class="etiqueta-superior">Cuestionario piloto de investigación</p>
+      <h1>Inteligencia artificial generativa y dudas de salud</h1>
+      <p class="subtitulo">Dirigido a jóvenes de entre 18 y 30 años.</p>
+    </header>
+
+    <!-- 3. Aviso: este archivo está preparado para pruebas y no para reclutamiento real -->
+    <aside class="aviso-entrenamiento" role="note">
+      <strong>Versión de entrenamiento</strong>
+      Utiliza únicamente datos ficticios para probar el formulario. No lo compartas con participantes reales hasta que la UCM confirme la plataforma, el tratamiento de datos, el consentimiento y las autorizaciones éticas necesarias.
+    </aside>
+    <aside class="aviso-entrenamiento" role="note">
+      <strong>Nota de revisión para la investigadora</strong>
+      Este formulario incluye solo las variables V1–V4 del diccionario facilitado. La hoja informativa también menciona el contraste de información y la relación percibida con la atención sanitaria, pero esas variables no están en esta versión del diccionario. La valoración del panel de expertos tampoco se recoge aquí: necesitará un formulario separado. Antes del uso real, completa o ajusta el diccionario, el cuestionario y la hoja informativa para que coincidan.
+    </aside>
+
+    <div class="progreso" aria-label="Progreso del formulario">
+      <span class="paso-progreso activo" id="barra-paso-1"></span>
+      <span class="paso-progreso" id="barra-paso-2"></span>
+      <span class="paso-progreso" id="barra-paso-3"></span>
+    </div>
+
+    <section class="tarjeta">
+      <!-- 4. PANTALLA 1: información y consentimiento -->
+      <section class="pantalla" id="pantalla-1" aria-labelledby="titulo-pantalla-1">
+        <h2 id="titulo-pantalla-1">1. Información y consentimiento</h2>
+        <div class="texto-informativo">
+          <p>Antes de comenzar el cuestionario, se mostrará una hoja informativa en la que se explicará el objetivo del estudio, la finalidad de la recogida de datos y el procedimiento de participación.</p>
+          <p>Se informará de que se recogerán datos sobre la edad, el uso de inteligencia artificial generativa para resolver dudas de salud, la confianza en sus respuestas, el contraste de la información y la relación percibida con la atención sanitaria.</p>
+          <p>La participación será voluntaria y se explicará que el participante podrá abandonar el cuestionario antes de enviarlo. Se proporcionará un código aleatorio para identificar su registro y se explicará el procedimiento para solicitar la retirada de sus respuestas, según las condiciones aprobadas para el estudio.</p>
+          <p>No se solicitarán nombres, apellidos, teléfonos ni direcciones de correo electrónico. Se facilitará un contacto institucional de la investigadora para resolver dudas.</p>
+          <p>Para continuar, el participante deberá marcar una casilla de aceptación del consentimiento informado. Si no acepta participar, no podrá acceder al cuestionario.</p>
+        </div>
+
+        <!-- El contacto institucional real no se ha facilitado; no se inventa. -->
+        <div class="pendiente">
+          <strong>[PENDIENTE antes de uso real]</strong>
+          Incorporar el contacto institucional autorizado de la investigadora y concretar con la UCM el procedimiento para solicitar la retirada de respuestas después del envío.
+        </div>
+
+        <label class="grupo-consentimiento" for="consentimiento">
+          <input type="checkbox" id="consentimiento" required>
+          <span>He leído la información anterior, comprendo la finalidad y acepto participar voluntariamente en este estudio de entrenamiento.</span>
+        </label>
+
+        <div class="acciones">
+          <button type="button" id="continuar-a-codigo" disabled>Continuar</button>
+        </div>
+        <p class="ayuda">No podrás continuar sin marcar la casilla de consentimiento.</p>
+      </section>
+
+      <!-- 5. PANTALLA 2: código aleatorio del participante -->
+      <section class="pantalla" id="pantalla-2" aria-labelledby="titulo-pantalla-2" hidden>
+        <h2 id="titulo-pantalla-2">2. Tu código de participante</h2>
+        <p>La aplicación ha generado un código aleatorio para identificar tu respuesta. Consérvalo por si necesitas consultarlo posteriormente.</p>
+        <div class="codigo" aria-live="polite">
+          <span class="ayuda">Tu código</span>
+          <strong id="codigo-visible">Se generará al continuar</strong>
+          <button type="button" class="secundario" id="copiar-codigo">Copiar código</button>
+          <p class="ayuda" id="estado-copia">Guárdalo fuera del formulario si necesitas conservarlo.</p>
+        </div>
+        <div class="pendiente">
+          El código no contiene tu nombre ni otros datos identificativos. El procedimiento para solicitar la retirada de una respuesta después de enviarla deberá confirmarse con la UCM antes de usar el formulario con participantes reales.
+        </div>
+        <div class="acciones">
+          <button type="button" class="secundario" id="volver-a-consentimiento">Volver</button>
+          <button type="button" id="continuar-a-preguntas">Continuar al cuestionario</button>
+        </div>
+      </section>
+
+      <!-- 6. PANTALLA 3: variables del diccionario, en el orden indicado -->
+      <section class="pantalla" id="pantalla-3" aria-labelledby="titulo-pantalla-3" hidden>
+        <h2 id="titulo-pantalla-3">3. Cuestionario</h2>
+        <p>Responde a las siguientes preguntas. Los campos obligatorios están señalados.</p>
+        <p><strong>Código de participante:</strong> <span id="codigo-resumen"></span></p>
+
+        <form id="formulario-respuestas">
+          <!-- V1: se muestra el código generado en la pantalla anterior; no se pide identidad. -->
+          <input type="hidden" id="codigo_participante" name="codigo_participante">
+
+          <!-- V2: edad en años cumplidos; el protocolo incluye de 18 a 30 años. -->
+          <div class="campo">
+            <label for="edad">V2. ¿Qué edad tienes en años cumplidos? <span aria-label="obligatorio">*</span></label>
+            <input type="number" id="edad" name="edad" min="18" max="30" step="1" inputmode="numeric" required>
+            <span class="ayuda">Introduce un número entero entre 18 y 30 años.</span>
+          </div>
+
+          <!-- V3: respuesta binaria Sí/No, almacenada como booleano. -->
+          <fieldset class="campo" id="grupo-uso-ia">
+            <legend>V3. ¿Has utilizado alguna herramienta de inteligencia artificial generativa, como ChatGPT, Gemini o Copilot, para resolver dudas relacionadas con tu salud? <span aria-label="obligatorio">*</span></legend>
+            <label class="opcion" for="uso_ia_si">
+              <input type="radio" id="uso_ia_si" name="uso_ia_salud" value="true" required>
+              <span>Sí</span>
+            </label>
+            <label class="opcion" for="uso_ia_no">
+              <input type="radio" id="uso_ia_no" name="uso_ia_salud" value="false" required>
+              <span>No</span>
+            </label>
+          </fieldset>
+
+          <!-- V4: numérico opcional. No se fija rango porque el diccionario no lo especifica. -->
+          <div class="campo" id="grupo-confianza" hidden>
+            <label for="confianza_ia">V4. En general, ¿cuánta confianza depositas en las respuestas que te ofrece la inteligencia artificial generativa cuando consultas dudas relacionadas con la salud?</label>
+            <input type="number" id="confianza_ia" name="confianza_ia" step="any" inputmode="decimal">
+            <span class="ayuda">Campo opcional. El rango concreto de la escala está [PENDIENTE] de definir en el instrumento; no se ha impuesto un mínimo ni un máximo.</span>
+          </div>
+
+          <div class="acciones">
+            <button type="button" class="secundario" id="volver-a-codigo">Volver</button>
+            <button type="submit" id="boton-enviar">Enviar respuestas</button>
+          </div>
+          <div class="mensaje" id="mensaje-error" role="alert" aria-live="assertive"></div>
+        </form>
+      </section>
+
+      <!-- 7. PANTALLA FINAL: confirmación sin posibilidad de reenviar -->
+      <section class="pantalla" id="pantalla-final" aria-labelledby="titulo-final" hidden>
+        <div class="confirmacion">
+          <h2 id="titulo-final">Respuestas enviadas correctamente</h2>
+          <p>Tu participación en este cuestionario de entrenamiento ha quedado registrada.</p>
+          <p>Conserva tu código de participante:</p>
+          <p><strong id="codigo-confirmacion"></strong></p>
+          <button type="button" class="secundario" id="copiar-codigo-final">Copiar código</button>
+        </div>
+      </section>
+    </section>
+
+    <p class="pie">Este formulario no solicita datos identificativos directos. No introduzcas información personal ni datos clínicos identificables.</p>
+  </main>
+
+  <!-- 8. Única librería externa: cliente oficial de Supabase desde jsDelivr. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    /* =====================================================
+       9. CONFIGURACIÓN DE SUPABASE
+       Sustituye estos dos textos por los datos de tu proyecto.
+       Utiliza únicamente la clave pública (publishable o anon).
+       NUNCA pegues aquí una clave secret ni service_role.
+       ===================================================== */
+    const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+    const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_CLAVE_PUBLICA";
+
+    /* 10. Variables de trabajo: permanecen solo en la memoria de esta sesión. */
+    let codigoGenerado = "";
+    let envioCompletado = false;
+    let clienteSupabase = null;
+
+    /* 11. Referencias a los elementos de la página. */
+    const consentimiento = document.getElementById("consentimiento");
+    const botonContinuarConsentimiento = document.getElementById("continuar-a-codigo");
+    const botonEnviar = document.getElementById("boton-enviar");
+    const formulario = document.getElementById("formulario-respuestas");
+    const grupoConfianza = document.getElementById("grupo-confianza");
+    const campoConfianza = document.getElementById("confianza_ia");
+    const mensajeError = document.getElementById("mensaje-error");
+
+    /* 12. Navegación entre pantallas y actualización de la barra de progreso. */
+    function mostrarPantalla(numero) {
+      document.querySelectorAll(".pantalla").forEach((pantalla) => {
+        pantalla.hidden = pantalla.id !== `pantalla-${numero}` && pantalla.id !== "pantalla-final";
+      });
+      document.getElementById("pantalla-final").hidden = true;
+      [1, 2, 3].forEach((n) => {
+        document.getElementById(`barra-paso-${n}`).classList.toggle("activo", n <= numero);
+      });
+      const titulo = document.querySelector(`#pantalla-${numero} h2`);
+      if (titulo) titulo.focus?.();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* 13. Generación de un código aleatorio; no deriva de datos personales. */
+    function generarCodigoAleatorio() {
+      if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
+        throw new Error("Este navegador no permite generar el código aleatorio necesario. Prueba con un navegador actualizado.");
+      }
+      const bytes = new Uint8Array(8);
+      window.crypto.getRandomValues(bytes);
+      const parteAleatoria = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+      return `J-${parteAleatoria}`;
+    }
+
+    function asegurarCodigo() {
+      if (!codigoGenerado) codigoGenerado = generarCodigoAleatorio();
+      document.getElementById("codigo-visible").textContent = codigoGenerado;
+      document.getElementById("codigo_participante").value = codigoGenerado;
+      document.getElementById("codigo-resumen").textContent = codigoGenerado;
+    }
+
+    /* 14. Preparación del cliente Supabase sin guardar sesiones en el dispositivo. */
+    function obtenerClienteSupabase() {
+      const urlConfigurada = SUPABASE_URL.trim();
+      const claveConfigurada = SUPABASE_ANON_KEY.trim();
+      if (!urlConfigurada || urlConfigurada === "PEGA_AQUI_TU_PROJECT_URL" ||
+          !claveConfigurada || claveConfigurada === "PEGA_AQUI_TU_CLAVE_PUBLICA") {
+        throw new Error("Falta configurar la URL del proyecto y la clave pública de Supabase al principio del archivo HTML.");
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        throw new Error("No se ha podido cargar la librería oficial de Supabase. Comprueba tu conexión a internet y vuelve a intentarlo.");
+      }
+      if (!clienteSupabase) {
+        clienteSupabase = window.supabase.createClient(urlConfigurada, claveConfigurada, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+          }
+        });
+      }
+      return clienteSupabase;
+    }
+
+    /* 15. Activación de la casilla obligatoria de consentimiento. */
+    consentimiento.addEventListener("change", () => {
+      botonContinuarConsentimiento.disabled = !consentimiento.checked;
+    });
+
+    botonContinuarConsentimiento.addEventListener("click", () => {
+      if (!consentimiento.checked) return;
+      try {
+        asegurarCodigo();
+        mostrarPantalla(2);
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    /* 16. Botones para avanzar y retroceder. */
+    document.getElementById("volver-a-consentimiento").addEventListener("click", () => mostrarPantalla(1));
+    document.getElementById("continuar-a-preguntas").addEventListener("click", () => {
+      asegurarCodigo();
+      mostrarPantalla(3);
+    });
+    document.getElementById("volver-a-codigo").addEventListener("click", () => mostrarPantalla(2));
+
+    /* 17. Copia del código para que el participante pueda conservarlo. */
+    async function copiarCodigo(elementoEstado) {
+      const estado = document.getElementById(elementoEstado);
+      try {
+        await navigator.clipboard.writeText(codigoGenerado);
+        if (estado) estado.textContent = "Código copiado.";
+      } catch (_) {
+        if (estado) estado.textContent = "No se pudo copiar automáticamente. Selecciona el código y cópialo manualmente.";
+      }
+    }
+    document.getElementById("copiar-codigo").addEventListener("click", () => copiarCodigo("estado-copia"));
+    document.getElementById("copiar-codigo-final").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(codigoGenerado); } catch (_) { /* El código sigue visible para copiarlo manualmente. */ }
+    });
+
+    /* 18. Mostrar la variable de confianza solo si la persona indica que ha usado IA. */
+    document.querySelectorAll('input[name="uso_ia_salud"]').forEach((opcion) => {
+      opcion.addEventListener("change", () => {
+        const haUsadoIA = document.getElementById("uso_ia_si").checked;
+        grupoConfianza.hidden = !haUsadoIA;
+        if (!haUsadoIA) campoConfianza.value = "";
+      });
+    });
+
+    /* 19. Envío de una fila a Supabase; no se solicita ni se devuelve ninguna fila. */
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      mensajeError.classList.remove("visible");
+      mensajeError.textContent = "";
+
+      if (envioCompletado) return;
+      if (!formulario.reportValidity()) return;
+      if (!consentimiento.checked) {
+        mensajeError.textContent = "Debes aceptar el consentimiento antes de enviar el cuestionario.";
+        mensajeError.classList.add("visible");
+        return;
+      }
+
+      const edadTexto = document.getElementById("edad").value;
+      const edad = Number(edadTexto);
+      if (!Number.isInteger(edad) || edad < 18 || edad > 30) {
+        document.getElementById("edad").setCustomValidity("Introduce una edad entera entre 18 y 30 años.");
+        formulario.reportValidity();
+        document.getElementById("edad").setCustomValidity("");
+        return;
+      }
+
+      const usoIA = document.getElementById("uso_ia_si").checked;
+      const confianzaTexto = usoIA ? campoConfianza.value.trim() : "";
+      let confianza = null;
+      if (confianzaTexto !== "") {
+        confianza = Number(confianzaTexto);
+        if (!Number.isFinite(confianza)) {
+          campoConfianza.setCustomValidity("Introduce un valor numérico válido o deja el campo vacío.");
+          formulario.reportValidity();
+          campoConfianza.setCustomValidity("");
+          return;
+        }
+      }
+
+      const respuestas = {
+        codigo_participante: codigoGenerado,
+        edad: edad,
+        uso_ia_salud: usoIA,
+        confianza_ia: confianza,
+        consentimiento: true
+      };
+
+      botonEnviar.disabled = true;
+      botonEnviar.textContent = "Enviando…";
+
+      try {
+        const cliente = obtenerClienteSupabase();
+        const { error } = await cliente
+          .from("respuestas_jovenes")
+          .insert([respuestas]);
+
+        if (error) throw error;
+
+        envioCompletado = true;
+        document.getElementById("codigo-confirmacion").textContent = codigoGenerado;
+        document.getElementById("pantalla-1").hidden = true;
+        document.getElementById("pantalla-2").hidden = true;
+        document.getElementById("pantalla-3").hidden = true;
+        document.getElementById("pantalla-final").hidden = false;
+        [1, 2, 3].forEach((n) => document.getElementById(`barra-paso-${n}`).classList.add("activo"));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        formulario.querySelectorAll("input, button").forEach((elemento) => { elemento.disabled = true; });
+      } catch (error) {
+        console.error("Error de envío a Supabase:", error);
+        mensajeError.textContent = "No se han podido enviar las respuestas. No cierres esta página: tus respuestas siguen en el formulario. Comprueba la URL y la clave pública, la conexión y los permisos de la tabla en Supabase. Detalle técnico: " + (error.message || "error no especificado");
+        mensajeError.classList.add("visible");
+        botonEnviar.disabled = false;
+        botonEnviar.textContent = "Reintentar envío";
+      }
+    });
+
+    /* 20. Si la persona cambia la edad después de un error, se vuelve a validar al enviar. */
+    document.getElementById("edad").addEventListener("input", (evento) => evento.target.setCustomValidity(""));
+    campoConfianza.addEventListener("input", (evento) => evento.target.setCustomValidity(""));
+  </script>
+</body>
+</html>
